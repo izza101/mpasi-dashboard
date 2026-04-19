@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b6e50">
+<title>MPASI Food Prep Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0b6e50;--green-mid:#0f9468;--green-lt:#e4f5ee;--green-pale:#f2faf6;
+  --coral:#e06b3a;--coral-lt:#fdf0e8;
+  --gold:#c9882a;--gold-lt:#fdf6e4;
+  --blue:#2563a8;--blue-lt:#eaf1fb;
+  --red:#c0392b;--red-lt:#fdecea;
+  --purple:#6247aa;--purple-lt:#f0edf9;
+  --bg:#f7f9f4;--card:#ffffff;--border:#e2e8e4;--border-mid:#c8d5cf;
+  --text:#1a2e25;--text2:#4a6558;--text3:#8aab9a;
+  --shadow:0 2px 12px rgba(11,110,80,.08);--shadow-md:0 4px 20px rgba(11,110,80,.12);
+  --r:12px;--r-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+/* Header */
+.header{background:var(--green);padding:18px 20px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.header-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo-dot{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.header-title{font-size:17px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.header-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:1px}
+/* Progress */
+.progress-wrap{background:var(--green);padding:0 20px 16px}
+.progress-inner{max-width:640px;margin:0 auto}
+.step-bar{display:flex;align-items:center;gap:0}
+.st{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;cursor:pointer}
+.st-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;transition:all .25s;border:2px solid rgba(255,255,255,.3);color:rgba(255,255,255,.5)}
+.st-dot.done{background:#fff;color:var(--green);border-color:#fff}
+.st-dot.active{background:var(--coral);color:#fff;border-color:var(--coral);box-shadow:0 0 0 4px rgba(224,107,58,.25)}
+.st-lbl{font-size:10px;color:rgba(255,255,255,.55);font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.st-lbl.active{color:#fff}
+.st-lbl.done{color:rgba(255,255,255,.8)}
+.st-line{flex:1;height:2px;background:rgba(255,255,255,.2);margin-bottom:18px;transition:background .25s}
+.st-line.done{background:rgba(255,255,255,.6)}
+/* Main */
+.main{max-width:640px;margin:0 auto;padding:20px 16px 80px}
+/* Panels */
+.panel{display:none;animation:fadeUp .3s ease}.panel.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.panel-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:-.3px}
+.panel-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+/* Age buttons */
+.age-btn{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--card);cursor:pointer;text-align:left;margin-bottom:10px;transition:all .2s;box-shadow:var(--shadow)}
+.age-btn:hover{border-color:var(--green-mid);box-shadow:var(--shadow-md)}
+.age-btn.sel{border-color:var(--green-mid);background:var(--green-pale);box-shadow:0 0 0 3px rgba(15,148,104,.15)}
+.age-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.age-btn .ah{font-size:15px;font-weight:700;color:var(--text)}
+.age-btn .as{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.4}
+.sel-mark{margin-left:auto;width:22px;height:22px;border-radius:50%;background:var(--green-mid);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;opacity:0;transition:opacity .2s}
+.age-btn.sel .sel-mark{opacity:1}
+/* Info grid */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.info-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.info-val{font-size:13px;font-weight:600;color:var(--text);line-height:1.5}
+/* Macro section */
+.section-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.macro-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);margin-bottom:20px}
+.macro-row{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.macro-row:last-child{border-bottom:none}
+.macro-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.macro-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.macro-why{font-size:12px;color:var(--text2);line-height:1.5}
+/* Food prep flow */
+.flow-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:20px}
+@media(min-width:440px){.flow-grid{grid-template-columns:repeat(4,1fr)}}
+.flow-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 10px;text-align:center;box-shadow:var(--shadow)}
+.flow-day{font-size:10px;font-weight:700;color:var(--green-mid);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.flow-act{font-size:11px;color:var(--text2);line-height:1.5}
+/* Day cards */
+.day-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .2s}
+.day-card:hover{box-shadow:var(--shadow-md)}
+.day-head{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;user-select:none}
+.day-num{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.day-name{font-size:14px;font-weight:700;color:var(--text)}
+.day-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.day-tags{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:160px}
+.tag{font-size:10px;font-weight:600;padding:3px 7px;border-radius:20px;white-space:nowrap}
+.tag-p{background:var(--blue-lt);color:var(--blue)}
+.tag-k{background:var(--green-lt);color:var(--green)}
+.tag-l{background:var(--gold-lt);color:var(--gold)}
+.tag-s{background:#eef7ee;color:#2d7a2d}
+.day-body{display:none;border-top:1px solid var(--border)}
+.bahan-list{padding:12px 14px}
+.bahan-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--border)}
+.bahan-row:last-child{border-bottom:none}
+.bahan-name{font-size:13px;color:var(--text)}
+.bahan-qty{font-size:12px;color:var(--text2);font-weight:600;text-align:right}
+.prep-tip{margin:12px 14px 14px;background:var(--green-lt);border-radius:var(--r-sm);padding:10px 14px;font-size:12px;color:#0a5a3e;line-height:1.6}
+.prep-tip::before{content:'❄ Food prep: ';font-weight:700}
+/* Chevron */
+.chev{font-size:18px;color:var(--text3);transition:transform .25s;flex-shrink:0;margin-left:4px}
+.chev.open{transform:rotate(180deg)}
+/* Freeze info banner */
+.info-banner{border-left:4px solid var(--gold);background:var(--gold-lt);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:12px;color:#7a4e0a;line-height:1.6;margin-bottom:20px}
+/* Shopping */
+.shop-cat{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px;padding-left:10px;border-left:3px solid var(--green-mid)}
+.shop-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:6px;cursor:pointer;transition:all .15s;box-shadow:0 1px 4px rgba(11,110,80,.05)}
+.shop-item:hover{border-color:var(--green-mid)}
+.shop-item.ck{opacity:.5;background:#f9fdf9}
+.shop-item.ck .shop-name{text-decoration:line-through;color:var(--text3)}
+.shop-cb{width:20px;height:20px;border-radius:5px;border:2px solid var(--border-mid);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent;transition:all .15s;background:#fff}
+.shop-cb.ck{background:var(--green-mid);border-color:var(--green-mid);color:#fff}
+.shop-name{font-size:13px;color:var(--text);flex:1;font-weight:500}
+.shop-qty{font-size:11px;color:var(--text2);text-align:right;min-width:120px}
+/* Progress bar shopping */
+.prog-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-label{font-size:13px;font-weight:600;color:var(--text)}
+.prog-count{font-size:13px;font-weight:700;color:var(--green-mid)}
+.prog-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green-mid);border-radius:4px;transition:width .4s ease}
+/* Print button */
+.print-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r-sm);border:1.5px solid var(--border-mid);background:var(--card);cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);transition:all .15s;margin-bottom:4px}
+.print-btn:hover{border-color:var(--green-mid);color:var(--green)}
+/* Nutrisi */
+.day-selector{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.day-sel-btn{padding:6px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);transition:all .15s}
+.day-sel-btn:hover{border-color:var(--green-mid);color:var(--green)}
+.day-sel-btn.on{background:var(--green);color:#fff;border-color:var(--green)}
+.nut-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.nut-card-title{font-size:13px;font-weight:700;color:var(--green);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.nut-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.nut-row:last-child{border-bottom:none}
+.nut-label{font-size:12px;color:var(--text2);min-width:120px;font-weight:500}
+.nut-bar{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden}
+.nut-fill{height:100%;border-radius:5px;transition:width .5s ease}
+.nut-val{font-size:12px;font-weight:700;color:var(--text);min-width:50px;text-align:right}
+.nut-note{background:var(--green-pale);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:20px}
+/* Navigation */
+.nav-bar{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;border:none;font-family:'Nunito',sans-serif;letter-spacing:-.2px}
+.btn-sec{background:var(--card);color:var(--text2);border:1.5px solid var(--border)}
+.btn-sec:hover{border-color:var(--border-mid);color:var(--text)}
+.btn-pri{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(11,110,80,.25)}
+.btn-pri:hover{background:var(--green-mid);transform:translateY(-1px);box-shadow:0 6px 16px rgba(11,110,80,.3)}
+.btn-pri:active{transform:translateY(0)}
+.btn-coral{background:var(--coral);color:#fff;box-shadow:0 4px 12px rgba(224,107,58,.25)}
+.btn-coral:hover{background:#d4602f;transform:translateY(-1px)}
+/* Source badge */
+.source{display:inline-flex;align-items:center;gap:5px;background:var(--green-lt);color:var(--green);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:16px}
+/* Footer */
+.footer{position:fixed;bottom:0;left:0;right:0;background:rgba(247,249,244,.92);backdrop-filter:blur(8px);border-top:1px solid var(--border);padding:10px 16px;text-align:center;font-size:11px;color:var(--text3)}
+/* Note box */
+.note-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.7;margin-top:16px}
+/* Print */
+@media print{.header,.progress-wrap,.footer,.nav-bar,.print-btn{display:none!important}.shop-item.ck{display:none}.main{padding:0}.panel{display:block!important}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-dot">🥣</div>
+    <div><div class="header-title">MPASI Food Prep Planner</div><div class="header-sub">Panduan mingguan untuk orang tua bekerja</div></div>
+  </div>
+</div>
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="step-bar" id="stepBar"></div>
+  </div>
+</div>
+<div class="main" id="main"></div>
+<div class="footer">Berdasarkan panduan WHO, IDAI & dr. Ratih Ayu Wulandari IBCLC</div>
+
+<script>
+var step=1, age='6-8', expd={}, chk={}, nd=0;
+
+var AGES=[
+  {id:'6-8',icon:'👶',label:'6–8 Bulan',desc:'Mulai MPASI pertama. Tekstur halus/lumat, porsi kecil bertahap.'},
+  {id:'9-11',icon:'🍼',label:'9–11 Bulan',desc:'Transisi tekstur cincang halus & mulai finger food.'},
+  {id:'12-23',icon:'🧒',label:'12–23 Bulan',desc:'Makanan keluarga, porsi dan variasi rasa makin kaya.'},
+];
+
+var PAN={
+  '6-8':{t:'Bubur kental / lumat halus — disaring atau diblender',f:'2–3× makan utama + 1–2× selingan per hari',p:'Mulai 2–3 sdm → bertahap hingga ½ mangkok (125 ml)',a:'ASI masih 70% kebutuhan — MPASI melengkapi 30%',
+   m:[{c:'#c0392b',n:'Zat Besi (Fe)',w:'Sangat krusial. Stok Fe lahir mulai habis di usia 6 bulan. Prioritas: hati ayam, daging sapi, ikan.'},
+      {c:'#2563a8',n:'Protein Hewani',w:'Untuk tumbuh otot, otak & sel darah. Min 30–50 gr/hari. Utamakan sumber hewani vs nabati.'},
+      {c:'#c9882a',n:'Lemak Sehat',w:'Wajib ada tiap sajian! Bantu serap Vit A/D/E/K dan kembangkan otak. Tambahkan minyak/santan/keju.'},
+      {c:'#6247aa',n:'Zinc (Zn)',w:'Penting untuk imunitas dan pertumbuhan sel. Sumber terbaik: daging merah, hati, udang.'}]},
+  '9-11':{t:'Cincang halus / tim / finger food lembut',f:'3–4× makan utama + 1–2× selingan per hari',p:'½–¾ mangkok (125–200 ml) per sajian',a:'ASI tetap dianjurkan, melengkapi gizi mikro penting',
+   m:[{c:'#c0392b',n:'Zat Besi (Fe)',w:'Kebutuhan tetap tinggi. Variasikan: ikan lele, daging sapi, kacang-kacangan.'},
+      {c:'#0b6e50',n:'Kalsium',w:'Perkembangan tulang dan gigi akselerasi. Dari keju, tahu, ikan teri, susu full-fat.'},
+      {c:'#2563a8',n:'Protein Hewani',w:'Porsi meningkat. Perkenalkan tekstur suwir/cincang kasar secara bertahap.'},
+      {c:'#c9882a',n:'Energi Lemak',w:'Otak masih tumbuh pesat — butuh 30–40% total energi dari lemak sehat.'}]},
+  '12-23':{t:'Makanan keluarga — potong kecil / finger food',f:'3–4× makan utama + 1–2× selingan per hari',p:'¾–1 mangkok (250 ml) per sajian',a:'ASI sangat dianjurkan terus hingga usia 2 tahun',
+   m:[{c:'#0b6e50',n:'Kalsium & Vit D',w:'Pertumbuhan tulang akselerasi. Susu, keju, ikan salmon/teri, telur.'},
+      {c:'#c0392b',n:'Zat Besi (Fe)',w:'Defisiensi Fe masih umum di usia ini. Tetap prioritaskan protein hewani tiap hari.'},
+      {c:'#2563a8',n:'Iodium',w:'Penting untuk perkembangan kognitif. Dari ikan laut, telur, sedikit garam beryodium.'},
+      {c:'#6247aa',n:'Serat & Probiotik',w:'Tempe, tahu, yogurt polos tanpa gula untuk kesehatan gut microbiome si kecil.'}]},
+};
+
+var MENU={
+  '6-8':[
+    {nm:'Bubur Hati Ayam Wortel',ds:'Kaya zat besi, cegah anemia dini',tg:['p','k','s'],
+     bh:[['Nasi putih','60 gr'],['Hati ayam (cincang)','30 gr'],['Wortel (parut)','10 gr'],['Tahu putih','20 gr'],['Kaldu ayam','50 ml'],['Minyak zaitun','1 sdt'],['Bawang merah + putih','2 siung each']],
+     pr:'Kukus semua bahan → blender halus → tuang ke ice cube tray → freeze. Tahan 1 bulan.',nt:{e:180,p:12,k:28,l:7,fe:4.8}},
+    {nm:'Bubur Ayam Santan',ds:'Protein tinggi + lemak sehat dari santan',tg:['p','k','l'],
+     bh:[['Nasi putih','60 gr'],['Ayam cincang','45 gr'],['Wortel','10 gr'],['Tahu','20 gr'],['Santan cair','50 ml'],['Kaldu ayam','50 ml'],['Daun salam','1 lembar']],
+     pr:'Masak bubur TANPA santan → freeze. Tambah santan segar saat reheat agar nutrisi terjaga.',nt:{e:200,p:14,k:26,l:9,fe:1.8}},
+    {nm:'Bubur Ayam Brokoli Keju',ds:'Kalsium dari keju, vit C dari brokoli',tg:['p','k','s','l'],
+     bh:[['Nasi putih','70 gr'],['Ayam cincang','45 gr'],['Brokoli (cincang halus)','15 gr'],['Tempe','20 gr'],['Keju belcube','1 pcs'],['Kaldu ayam','50 ml'],['Daun salam','1 lembar']],
+     pr:'Freeze bubur TANPA keju. Parut keju di atas bubur saat reheat — keju tidak baik dibekukan.',nt:{e:210,p:15,k:29,l:9,fe:1.5}},
+    {nm:'Bubur Daging Sapi Brokoli',ds:'Zat besi heme tertinggi dari daging sapi',tg:['p','k','s'],
+     bh:[['Nasi putih','70 gr'],['Daging sapi cincang','50 gr'],['Brokoli','10 gr'],['Tahu','20 gr'],['Minyak kelapa','1 sdt'],['Kaldu sapi','50 ml'],['Bawang bombai','¼ buah']],
+     pr:'Rebus daging terpisah, tiriskan → gabung semua bahan → blender → ice cube tray → freeze.',nt:{e:220,p:16,k:26,l:9,fe:2.4}},
+    {nm:'Bubur Kentang Salmon Keju',ds:'Omega-3 dari salmon untuk perkembangan otak',tg:['p','k','l'],
+     bh:[['Kentang','150 gr'],['Salmon fillet','45 gr'],['Wortel','10 gr'],['Tahu','20 gr'],['Keju belcube','1 pcs'],['Kaldu ikan/ayam','50 ml']],
+     pr:'Kukus salmon + kentang + wortel terpisah → haluskan → ice cube tray. Keju saat sajikan.',nt:{e:230,p:14,k:32,l:10,fe:1.2}},
+    {nm:'Bubur Singkong Ikan Ayam',ds:'Variasi karbo singkong, protein ganda',tg:['p','k','s'],
+     bh:[['Singkong (kupas)','100 gr'],['Ikan kembung/salmon','40 gr'],['Ayam cincang','20 gr'],['Wortel','15 gr'],['Kaldu ayam','100 ml'],['Perasan jeruk nipis','½ sdt'],['Minyak kelapa','1 sdt']],
+     pr:'Singkong mudah dibekukan. Masak semua → haluskan → freeze dalam porsi ice cube.',nt:{e:195,p:13,k:30,l:7,fe:1.5}},
+    {nm:'Bubur Kanju Ayam Udang',ds:'Menu spesial akhir pekan, kaya protein',tg:['p','k','l','s'],
+     bh:[['Nasi putih','60 gr'],['Ayam dada','30 gr'],['Udang segar','20 gr'],['Wortel','15 gr'],['Jagung pipil','15 gr'],['Santan','15 ml'],['Kaldu ayam','350 ml'],['Daun pandan','2 lembar']],
+     pr:'Masak Minggu pagi → bagi porsi untuk Senin–Selasa. Kaldu sisa simpan terpisah di kulkas.',nt:{e:205,p:13,k:28,l:7,fe:1.4}},
+  ],
+  '9-11':[
+    {nm:'Nasi Tim Hati Ayam Bayam',ds:'Kaya zat besi dan folat',tg:['p','k','s'],
+     bh:[['Beras','50 gr'],['Hati ayam','35 gr'],['Bayam','20 gr'],['Wortel','15 gr'],['Kaldu ayam','200 ml'],['Minyak zaitun','1 sdt']],
+     pr:'Tim dalam slow cooker → cincang halus → loyang muffin silikon → freeze.',nt:{e:195,p:13,k:30,l:7,fe:5.2}},
+    {nm:'Nasi Tim Salmon Santan',ds:'Omega-3 + lemak sehat untuk otak',tg:['p','k','l'],
+     bh:[['Beras','50 gr'],['Salmon fillet','50 gr'],['Wortel','20 gr'],['Tahu','25 gr'],['Santan','30 ml'],['Kaldu','150 ml']],
+     pr:'Kukus salmon → cincang kasar. Campur dengan nasi tim → freeze per porsi muffin.',nt:{e:240,p:16,k:31,l:10,fe:1.3}},
+    {nm:'Nasi Tim Daging Tempe Brokoli',ds:'Zat besi heme + protein nabati',tg:['p','k','s'],
+     bh:[['Beras','50 gr'],['Daging sapi','55 gr'],['Tempe','25 gr'],['Brokoli','20 gr'],['Kaldu sapi','150 ml'],['Minyak kelapa','1 sdt']],
+     pr:'Rebus daging cincang kasar → tim bersama beras dan sayuran → freeze per porsi.',nt:{e:255,p:18,k:32,l:9,fe:2.8}},
+    {nm:'Nasi Tim Ayam Tahu Wortel',ds:'Protein lengkap, mudah dicerna',tg:['p','k','s'],
+     bh:[['Beras','55 gr'],['Ayam cincang','50 gr'],['Tahu','30 gr'],['Wortel','20 gr'],['Kaldu ayam','150 ml'],['Daun salam','1 lembar']],
+     pr:'Tim semua bahan → cincang halus → loyang muffin → freeze per porsi.',nt:{e:235,p:17,k:33,l:8,fe:1.9}},
+    {nm:'Bubur Manado Daging Udang',ds:'Variasi rasa rempah, kaya mineral',tg:['p','k','l'],
+     bh:[['Beras','50 gr'],['Daging sapi','40 gr'],['Udang segar','25 gr'],['Jagung pipil','20 gr'],['Santan','20 ml'],['Kaldu','200 ml'],['Kemangi segar','5 gr']],
+     pr:'Masak semua → porsi → freeze. Kemangi segar ditambahkan saat sajikan saja.',nt:{e:250,p:17,k:30,l:9,fe:2.0}},
+    {nm:'Nasi Tim Ikan Lele Bayam',ds:'Ikan lokal bergizi tinggi, ekonomis',tg:['p','k','s'],
+     bh:[['Beras','55 gr'],['Ikan lele fillet','50 gr'],['Bayam','25 gr'],['Wortel','15 gr'],['Kaldu','150 ml'],['Minyak kelapa','1 sdt']],
+     pr:'Kukus lele → suwir kasar → campur nasi tim → freeze per porsi.',nt:{e:230,p:15,k:33,l:8,fe:1.6}},
+    {nm:'Nasi Tim Telur Puyuh Tahu Ayam',ds:'Variasi tekstur, menu akhir pekan',tg:['p','k','l'],
+     bh:[['Beras','50 gr'],['Telur puyuh','4 butir'],['Tahu','30 gr'],['Ayam suwir','30 gr'],['Wortel','15 gr'],['Brokoli','15 gr'],['Kaldu','150 ml']],
+     pr:'Masak Minggu → bagi porsi untuk 2 hari ke depan.',nt:{e:245,p:16,k:31,l:10,fe:2.1}},
+  ],
+  '12-23':[
+    {nm:'Nasi Soto Ayam Kuah Kuning',ds:'Kaya rempah, mudah diterima anak',tg:['p','k','s'],
+     bh:[['Nasi','80 gr'],['Ayam suwir','60 gr'],['Wortel','20 gr'],['Tauge','20 gr'],['Kunyit, sereh, daun salam','secukupnya'],['Kaldu ayam','200 ml']],
+     pr:'Masak soto → pisah kuah dan isian → freeze terpisah. Gabungkan saat reheat.',nt:{e:280,p:20,k:38,l:9,fe:2.0}},
+    {nm:'Nasi Ikan Kukus Labu Kuning',ds:'Omega-3 + beta karoten untuk mata',tg:['p','k','s','l'],
+     bh:[['Nasi','80 gr'],['Ikan kakap/tuna fillet','65 gr'],['Labu kuning','40 gr'],['Wortel','20 gr'],['Kaldu','100 ml'],['Minyak kelapa','1 sdt']],
+     pr:'Kukus ikan + labu → potong kecil. Sajikan dengan nasi. Ikan bisa di-freeze terpisah.',nt:{e:295,p:21,k:40,l:10,fe:1.5}},
+    {nm:'Nasi Tim Semur Ayam Tahu',ds:'Rasa lezat, mudah diterima bayi',tg:['p','k','l'],
+     bh:[['Nasi','80 gr'],['Ayam suwir','60 gr'],['Tahu','35 gr'],['Kecap manis','½ sdt'],['Bawang merah + putih','secukupnya'],['Kaldu','100 ml']],
+     pr:'Masak semur → suwir ayam → freeze dalam porsi keluarga kecil.',nt:{e:290,p:21,k:39,l:10,fe:1.8}},
+    {nm:'Nasi Goreng Udang Sayuran',ds:'Finger food, latih motorik makan',tg:['p','k','s'],
+     bh:[['Nasi','80 gr'],['Udang segar','50 gr'],['Kacang polong','20 gr'],['Wortel','15 gr'],['Telur ayam','1 butir'],['Minyak kelapa','1 sdt']],
+     pr:'Nasi boleh di-freeze polos, protein terpisah. Masak nasi goreng fresh tiap pagi (<10 menit).',nt:{e:300,p:20,k:40,l:11,fe:2.2}},
+    {nm:'Nasi Sup Bola Tahu Ayam',ds:'Bentuk menarik, bikin anak semangat makan',tg:['p','k','s'],
+     bh:[['Nasi','80 gr'],['Ayam cincang','50 gr'],['Tahu','40 gr'],['Wortel','20 gr'],['Brokoli','20 gr'],['Kaldu','150 ml']],
+     pr:'Bentuk bola tahu ayam → kukus → freeze. Sajikan dengan sup kaldu segar.',nt:{e:275,p:20,k:36,l:10,fe:2.0}},
+    {nm:'Mie Kukus Telur Sayuran',ds:'Variasi karbo, tekstur menarik',tg:['p','k','s'],
+     bh:[['Mie telur bayi','70 gr'],['Telur ayam','1 butir'],['Bayam','20 gr'],['Wortel','15 gr'],['Kaldu','100 ml'],['Minyak zaitun','1 sdt']],
+     pr:'Rebus mie → campur sayur kukus + telur orak-arik → sajikan fresh (tidak cocok dibekukan).',nt:{e:285,p:14,k:42,l:10,fe:1.7}},
+    {nm:'Nugget Tempe Ayam Ikan',ds:'Menu akhir pekan seru, protein lengkap',tg:['p','k','s','l'],
+     bh:[['Nasi','80 gr'],['Ayam cincang','50 gr'],['Tempe','30 gr'],['Ikan tenggiri','30 gr'],['Telur','1 butir'],['Wortel','15 gr'],['Tepung panir','10 gr']],
+     pr:'Buat nugget → kukus atau panggang (tidak digoreng) → freeze. Reheat tiap pagi 5 menit.',nt:{e:310,p:23,k:38,l:12,fe:2.5}},
+  ],
+};
+
+var SHOP={
+  '6-8':{
+    'Protein Hewani':[['Hati ayam','30 gr'],['Ayam fillet/dada','250 gr (untuk seminggu)'],['Daging sapi has dalam','60 gr'],['Salmon fillet','90 gr (H5 + H6)'],['Ikan kembung','50 gr'],['Udang segar','30 gr'],['Tahu putih','120 gr (± 4 kotak)'],['Tempe','30 gr (⅓ papan)']],
+    'Karbohidrat':[['Beras putih','200 gr (atau siapkan nasi matang ±380 gr)'],['Kentang','200 gr (2 buah sedang, H5)'],['Singkong','150 gr (1 potong, H6)']],
+    'Sayuran':[['Wortel','100 gr (2 buah)'],['Brokoli','100 gr (1 kuntum kecil)'],['Jagung manis','1 buah (untuk jagung pipil H7)']],
+    'Bumbu & Lemak':[['Bawang merah','10 siung'],['Bawang putih','10 siung'],['Bawang bombai','1 buah kecil (pakai ¼ bagian)'],['Keju belcube','2 pcs (H3 + H5)'],['Santan cair','65 ml (1 pack kecil)'],['Minyak kelapa','1 botol kecil'],['Minyak zaitun','1 botol kecil'],['Daun salam','5 lembar'],['Daun pandan','3 lembar'],['Jeruk nipis','1 buah']],
+    'Bahan Kaldu (buat sendiri)':[['Ceker / tulang ayam','200 gr → ± 700 ml kaldu ayam'],['Tulang sapi / buntut','150 gr → ± 150 ml kaldu sapi']],
+  },
+  '9-11':{
+    'Protein Hewani':[['Hati ayam','40 gr'],['Ayam dada/fillet','220 gr (seminggu)'],['Daging sapi','120 gr'],['Salmon fillet','60 gr'],['Ikan lele fillet','60 gr'],['Udang segar','30 gr'],['Telur puyuh','4 butir'],['Tahu putih','150 gr'],['Tempe','30 gr']],
+    'Karbohidrat':[['Beras putih','300 gr (seminggu)']],
+    'Sayuran':[['Wortel','150 gr (3 buah)'],['Brokoli','80 gr (1 kuntum)'],['Bayam','50 gr (1 ikat)'],['Jagung manis pipil','1 buah'],['Kemangi segar','1 ikat kecil']],
+    'Bumbu & Lemak':[['Bawang merah + putih','10 siung each'],['Santan cair','50 ml (1 pack)'],['Minyak kelapa','1 botol kecil'],['Daun salam + pandan','secukupnya']],
+    'Bahan Kaldu':[['Tulang/ceker ayam','300 gr → ± 900 ml kaldu'],['Tulang sapi','150 gr → ± 200 ml kaldu']],
+  },
+  '12-23':{
+    'Protein Hewani':[['Ayam (suwir/cincang)','400 gr (seminggu)'],['Ikan (kakap/tuna/tenggiri)','200 gr'],['Udang segar','60 gr'],['Daging sapi','60 gr'],['Telur ayam','5 butir'],['Tahu','200 gr'],['Tempe','80 gr']],
+    'Karbohidrat':[['Beras putih','500 gr'],['Mie telur bayi','70 gr (1 porsi, H6)'],['Labu kuning','50 gr (H2)'],['Tepung panir','15 gr (untuk nugget H7)']],
+    'Sayuran':[['Wortel','150 gr (3 buah)'],['Brokoli','60 gr'],['Bayam segar','30 gr'],['Tauge','20 gr'],['Kacang polong','20 gr (frozen ok)']],
+    'Bumbu & Pelengkap':[['Bawang merah + putih + bombai','1 set'],['Kecap manis (min gula)','1 botol kecil'],['Minyak kelapa + zaitun','1 botol each'],['Rempah (kunyit, sereh, salam)','secukupnya'],['Tepung panir','15 gr']],
+    'Bahan Kaldu':[['Tulang/ceker ayam','350 gr → ± 1 liter kaldu']],
+  },
+};
+
+function tagHTML(tgs){
+  return tgs.map(function(t){
+    var c=t==='p'?'tag-p':t==='k'?'tag-k':t==='l'?'tag-l':'tag-s';
+    var l=t==='p'?'protein':t==='k'?'karbo':t==='l'?'lemak':'serat';
+    return '<span class="tag '+c+'">'+l+'</span>';
+  }).join('');
+}
+
+function shopProg(){
+  var tot=0,done=0,sh=SHOP[age];
+  Object.keys(sh).forEach(function(c){sh[c].forEach(function(_,i){tot++;if(chk[c+i])done++;});});
+  return {done:done,tot:tot};
+}
+
+function renderStep(){
+  var steps=['Usia','Panduan','Menu','Belanja','Nutrisi'];
+  var sb='';
+  for(var i=1;i<=5;i++){
+    var c=i<step?'done':i===step?'active':'';
+    sb+='<div class="st" onclick="go('+i+')"><div class="st-dot '+c+'">'+(i<step?'✓':i)+'</div><div class="st-lbl '+c+'">'+steps[i-1]+'</div></div>';
+    if(i<5)sb+='<div class="st-line '+(i<step?'done':'')+'"></div>';
+  }
+  document.getElementById('stepBar').innerHTML=sb;
+}
+
+function renderMain(){
+  var h='';
+  /* === STEP 1 === */
+  if(step===1){
+    h+='<div class="source">📚 Sumber: WHO · IDAI · dr. Ratih Ayu IBCLC</div>';
+    h+='<div class="panel-title">Pilih usia bayi</div>';
+    h+='<div class="panel-sub">Setiap usia punya panduan tekstur, nutrisi, menu, dan daftar belanja yang berbeda.</div>';
+    AGES.forEach(function(a){
+      h+='<button class="age-btn'+(age===a.id?' sel':'')+'" onclick="setAge(\''+a.id+'\')">';
+      h+='<div class="age-icon">'+a.icon+'</div>';
+      h+='<div><div class="ah">'+a.label+'</div><div class="as">'+a.desc+'</div></div>';
+      h+='<div class="sel-mark">✓</div></button>';
+    });
+    h+='<div class="nav-bar"><div></div><button class="btn btn-pri" onclick="go(2)">Lihat panduan →</button></div>';
+  }
+
+  /* === STEP 2 === */
+  if(step===2){
+    var p=PAN[age];
+    h+='<div class="panel-title">Panduan usia '+age+' bulan</div>';
+    h+='<div class="panel-sub">Pedoman tekstur, frekuensi, porsi & makronutrisi penting berdasarkan panduan WHO & IDAI.</div>';
+    h+='<div class="info-grid">';
+    h+='<div class="info-card"><div class="info-label">Tekstur</div><div class="info-val">'+p.t+'</div></div>';
+    h+='<div class="info-card"><div class="info-label">Frekuensi</div><div class="info-val">'+p.f+'</div></div>';
+    h+='<div class="info-card"><div class="info-label">Porsi per sajian</div><div class="info-val">'+p.p+'</div></div>';
+    h+='<div class="info-card"><div class="info-label">Peran ASI</div><div class="info-val">'+p.a+'</div></div>';
+    h+='</div>';
+    h+='<div class="section-title">Makronutrisi yang wajib diperhatikan</div>';
+    h+='<div class="macro-box">';
+    p.m.forEach(function(m){
+      h+='<div class="macro-row"><div class="macro-dot" style="background:'+m.c+'"></div><div><div class="macro-name">'+m.n+'</div><div class="macro-why">'+m.w+'</div></div></div>';
+    });
+    h+='</div>';
+    h+='<div class="nav-bar"><button class="btn btn-sec" onclick="go(1)">← Kembali</button><button class="btn btn-pri" onclick="go(3)">Lihat menu →</button></div>';
+  }
+
+  /* === STEP 3 === */
+  if(step===3){
+    var menu=MENU[age];
+    h+='<div class="panel-title">Menu 7 hari — usia '+age+' bulan</div>';
+    h+='<div class="panel-sub">Dirancang untuk food prep mingguan. Tap setiap hari untuk melihat bahan & tips freeze.</div>';
+    h+='<div class="section-title">Alur food prep mingguan</div>';
+    h+='<div class="flow-grid">';
+    h+='<div class="flow-card"><div class="flow-day">Sabtu Pagi</div><div class="flow-act">Belanja semua bahan segar di pasar / supermarket</div></div>';
+    h+='<div class="flow-card"><div class="flow-day">Sabtu Siang</div><div class="flow-act">Masak batch: bubur dasar, kukus sayuran, rebus protein</div></div>';
+    h+='<div class="flow-card"><div class="flow-day">Sabtu Sore</div><div class="flow-act">Porsi ke ice cube tray, beri label nama + tanggal, masuk freezer</div></div>';
+    h+='<div class="flow-card"><div class="flow-day">Sen – Jum</div><div class="flow-act">Thaw semalam di kulkas, reheat 5 menit, tambah lemak segar</div></div>';
+    h+='</div>';
+    menu.forEach(function(m,i){
+      h+='<div class="day-card" id="dc'+i+'">';
+      h+='<div class="day-head" onclick="togDay('+i+')">';
+      h+='<div class="day-num">H'+(i+1)+'</div>';
+      h+='<div style="flex:1"><div class="day-name">'+m.nm+'</div><div class="day-desc">'+m.ds+'</div></div>';
+      h+='<div class="day-tags">'+tagHTML(m.tg)+'</div>';
+      h+='<div class="chev" id="chev'+i+'">⌄</div>';
+      h+='</div>';
+      h+='<div class="day-body" id="dy'+i+'">';
+      h+='<div class="bahan-list">';
+      m.bh.forEach(function(b){
+        h+='<div class="bahan-row"><span class="bahan-name">'+b[0]+'</span><span class="bahan-qty">'+b[1]+'</span></div>';
+      });
+      h+='</div><div class="prep-tip">'+m.pr+'</div></div></div>';
+    });
+    h+='<div class="info-banner">❄ <strong>Penyimpanan:</strong> Kualitas terbaik 1 bulan di freezer, aman hingga 3 bulan jika terbungkus rapat. Jangan bekukan ulang setelah di-thaw. Label setiap wadah: nama menu | tanggal masak.</div>';
+    h+='<div class="nav-bar"><button class="btn btn-sec" onclick="go(2)">← Kembali</button><button class="btn btn-pri" onclick="go(4)">Rekap belanja →</button></div>';
+  }
+
+  /* === STEP 4 === */
+  if(step===4){
+    var pr=shopProg();
+    var pct=pr.tot>0?Math.round(pr.done/pr.tot*100):0;
+    var sh=SHOP[age];
+    h+='<div class="panel-title">Rekap belanja mingguan</div>';
+    h+='<div class="panel-sub">Total bahan untuk 7 hari × 3 sajian per hari. Centang saat sudah dibeli.</div>';
+    h+='<div class="prog-wrap">';
+    h+='<div class="prog-top"><span class="prog-label">Progress belanja</span><span class="prog-count">'+pr.done+' / '+pr.tot+' item</span></div>';
+    h+='<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div>';
+    h+='</div>';
+    h+='<button class="print-btn" onclick="window.print()">🖨 Cetak / Simpan sebagai PDF</button>';
+    Object.keys(sh).forEach(function(cat){
+      h+='<div class="shop-cat">'+cat+'</div>';
+      sh[cat].forEach(function(item,i){
+        var id=cat+i;
+        h+='<div class="shop-item'+(chk[id]?' ck':'')+'" onclick="togChk(\''+id+'\')">';
+        h+='<div class="shop-cb'+(chk[id]?' ck':'')+'">✓</div>';
+        h+='<span class="shop-name">'+item[0]+'</span>';
+        h+='<span class="shop-qty">'+item[1]+'</span>';
+        h+='</div>';
+      });
+    });
+    h+='<div class="note-box">💡 <strong>Tips belanja:</strong> Beli protein hewani sesuai porsi → langsung bagi dan freeze begitu tiba di rumah. Kaldu dibuat 1× seminggu dari tulang ayam/sapi, simpan di kulkas 3 hari atau freezer 1 bulan.</div>';
+    h+='<div class="nav-bar"><button class="btn btn-sec" onclick="go(3)">← Kembali</button><button class="btn btn-pri" onclick="go(5)">Lihat nutrisi →</button></div>';
+  }
+
+  /* === STEP 5 === */
+  if(step===5){
+    var m5=MENU[age];
+    var mx={e:350,p:25,k:50,l:15,fe:6};
+    var n=m5[nd].nt;
+    h+='<div class="panel-title">Kandungan nutrisi per hari</div>';
+    h+='<div class="panel-sub">Estimasi untuk 3 sajian MPASI per hari. Pilih hari untuk lihat detail nutrisinya.</div>';
+    h+='<div class="day-selector">';
+    m5.forEach(function(m,i){
+      h+='<button class="day-sel-btn'+(i===nd?' on':'')+'" onclick="setNd('+i+')">H'+(i+1)+'</button>';
+    });
+    h+='</div>';
+    var bars=[
+      {l:'Energi (kkal)',v:n.e,max:mx.e,c:'#0b6e50',ref:n.e>=200?'✅ Cukup':'⚠️ Kurang dari target 200 kkal'},
+      {l:'Protein (gr)',v:n.p,max:mx.p,c:'#2563a8',ref:'Target MPASI+ASI: ±30–50 gr/hari'},
+      {l:'Karbohidrat (gr)',v:n.k,max:mx.k,c:'#c9882a',ref:'Sumber energi utama untuk aktivitas'},
+      {l:'Lemak (gr)',v:n.l,max:mx.l,c:'#6247aa',ref:'Target: 30–40% total energi'},
+      {l:'Zat Besi/Fe (mg)',v:n.fe,max:mx.fe,c:'#c0392b',ref:n.fe>=3?'✅ Tinggi (bagus!)':'ℹ️ Kebutuhan total 7–11 mg/hari (MPASI+ASI)'},
+    ];
+    h+='<div class="nut-card">';
+    h+='<div class="nut-card-title">📊 Hari '+(nd+1)+' — '+m5[nd].nm+'</div>';
+    bars.forEach(function(b){
+      var pct=Math.min(Math.round(b.v/b.max*100),100);
+      h+='<div class="nut-row">';
+      h+='<div class="nut-label">'+b.l+'</div>';
+      h+='<div class="nut-bar"><div class="nut-fill" style="width:'+pct+'%;background:'+b.c+'"></div></div>';
+      h+='<div class="nut-val">'+b.v+'</div>';
+      h+='</div>';
+    });
+    h+='</div>';
+    h+='<div class="nut-note">⚠️ Nilai nutrisi adalah <strong>estimasi</strong> dari komposisi bahan baku (bukan hasil uji lab). ASI tetap menyumbang nutrisi penting termasuk antibodi, hormon, dan enzim pencernaan yang tidak tergantikan. Konsultasikan dengan <strong>dokter anak atau ahli gizi</strong> untuk evaluasi individual sesuai kondisi bayi.</div>';
+    h+='<div class="nav-bar"><button class="btn btn-sec" onclick="go(4)">← Kembali</button><button class="btn btn-coral" onclick="go(1)">Mulai ulang ↺</button></div>';
+  }
+
+  document.getElementById('main').innerHTML=h;
+  /* Restore expanded days */
+  Object.keys(expd).forEach(function(k){
+    if(expd[k]){
+      var el=document.getElementById('dy'+k);
+      var ch=document.getElementById('chev'+k);
+      if(el){el.style.display='block';}
+      if(ch){ch.classList.add('open');}
+    }
+  });
+  window.scrollTo(0,0);
+}
+
+function go(s){step=s;renderStep();renderMain();}
+function setAge(a){age=a;chk={};expd={};renderStep();renderMain();}
+function togDay(i){
+  expd[i]=!expd[i];
+  var el=document.getElementById('dy'+i);
+  var ch=document.getElementById('chev'+i);
+  if(el)el.style.display=expd[i]?'block':'none';
+  if(ch){if(expd[i])ch.classList.add('open');else ch.classList.remove('open');}
+}
+function togChk(id){chk[id]=!chk[id];renderStep();renderMain();}
+function setNd(d){nd=d;renderStep();renderMain();}
+
+renderStep();
+renderMain();
+</script>
+</body>
+</html>
